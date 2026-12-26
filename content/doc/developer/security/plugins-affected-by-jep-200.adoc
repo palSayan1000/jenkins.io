@@ -1,0 +1,1044 @@
+---
+title: Plugins affected by fix for JEP-200
+layout: developer
+summary: Plugins and configurations affected by the JEP-200 class filter.
+---
+
+:toc: macro
+
+For years, the Jenkins project has received reports of remote code execution (RCE) attacks involving Remoting and/or XStream.
+Typically the attacks involve fairly exotic classes in the Java Platform, or sundry libraries such as Groovy.
+The Jenkins CERT has responded to such reports reactively, by blacklisting the affected classes or packages.
+That approach has proven unmaintainable, and in jira:JENKINS-47736[] we have switched blacklist to the whitelist.
+
+JEP sponsors and reviewers invested significant time into testing plugins, but there is an obvious risk that particular plugins use types which are not covered in the whitelists.
+In this document we track such plugins and known issues so that Jenkins administrators can update timely and/or apply workarounds.
+
+toc::[]
+
+== Links
+
+* jep:200[] - Jenkins Enhancement Proposal
+* link:/blog/2018/01/13/jep-200/[Announcement blog post]
+* https://github.com/search?q=org%3Ajenkinsci+%22JEP-200%22&type=issues[Related JEP-200 issues]
+* https://github.com/jenkinsci/jep/blob/master/jep/200/README.adoc#phase-4-post-release[JEP-200 post-release maintenance]
+
+== Workarounds
+
+* Workarounds can be applied by both Jenkins administrators and plugin developers.
+* Workarounds are described in the link:/blog/2018/03/15/jep-200-lts/#applying-workarounds[JEP-200 blog post].
+
+== Affected plugins
+
+The table lists plugins affected by JEP-200 in Jenkins 2.102 and later.
+The "Status" column reflects the current state of each report.
+Fixes may be applied in a plugin or in Jenkins core.
+This list is not exhaustive.
+
+If you encounter a plugin that no longer works as expected due to the change, please add it to the list.
+Only issues in production code are tracked here.
+Issues in test classes are tracked separately.
+
+*Please link:/participate/report-issue/[file a bug report] if one does not already exist so that the appropriate plugin maintainer is informed.*
+Include `JEP-200` in the report.
+
+=== Plugins hosted in the main Jenkins Update Center
+
+[cols="19,15,27,17,22",options="header"]
+|===
+|Plugin name
+|Serialization type
+|Behaviour
+|Issue / pull request
+|Status
+
+|plugin:PrioritySorter[Priority Sorter]
+|XStream
+|Unnecessary serialization of a type from Apache Ant.
+|https://github.com/jenkinsci/priority-sorter-plugin/pull/42[PR #42]
+|Fixed in https://github.com/jenkinsci/priority-sorter-plugin/releases/tag/PrioritySorter-3.6.0[3.6.0].
+
+|plugin:saltstack[SaltStack]
+|Remoting
+|Serialization of `JSONObject` in `HttpCallable`.
+|https://github.com/jenkinsci/saltstack-plugin/pull/116[PR #116]
+|Fixed in https://github.com/jenkinsci/saltstack-plugin/releases/tag/saltstack-3.1.4[3.1.4].
+
+|plugin:dockerhub-notification[CloudBees Docker Hub Notification]
+|Remoting
+|Unnecessary serialization of a `JSONObject`.
+|https://github.com/jenkinsci/dockerhub-notification-plugin/pull/16[PR #16]
+|Fixed in https://github.com/jenkinsci/dockerhub-notification-plugin/releases/tag/dockerhub-notification-2.2.1[2.2.1].
+
+|plugin:project-description-setter[Project Description Setter]
+|XStream
+|Unnecessary serialization of a `Charset`.
+|https://github.com/jenkinsci/project-description-setter-plugin/pull/2[PR #2]
+|Fixed in https://github.com/jenkinsci/project-description-setter-plugin/releases/tag/project-description-setter-1.2[1.2].
+
+|plugin:publish-over-cifs[Publish Over CIFS]
+|XStream
+|Errors saving configuration or transferring files.
+|https://github.com/jenkinsci/publish-over-cifs-plugin/commit/f7bf01cde744c5602f8d3dae45a70ee32d8503c3[commit f7bf01c]
+|Fixed in https://github.com/jenkinsci/publish-over-cifs-plugin/releases/tag/publish-over-cifs-0.6[0.6].
+
+|plugin:publish-over-dropbox[Publish Over Dropbox]
+|XStream
+|Errors saving configuration or transferring files.
+|jira:JENKINS-48926[]
+|Fixed in https://issue-redirect.jenkins.io/JENKINS-48926[1.2.2].
+
+|plugin:publish-over-ftp[Publish Over FTP]
+|XStream
+|Errors saving configuration or transferring files.
+|https://github.com/jenkinsci/publish-over-ftp-plugin/commit/d458497e15f98f344b577bdd11a98c5a717cf28b[commit d458497]
+|Fixed in https://github.com/jenkinsci/publish-over-ftp-plugin/releases/tag/publish-over-ftp-1.13[1.13].
+
+|plugin:publish-over-ssh[Publish Over SSH]
+|XStream
+|Errors saving configuration or transferring files.
+|https://github.com/jenkinsci/publish-over-ssh-plugin/pull/18[JENKINS-48920, PR #18]
+|Fixed in https://github.com/jenkinsci/publish-over-ssh-plugin/releases/tag/publish-over-ssh-1.18[1.18].
+
+|plugin:crx-content-package-deployer[CRX Content Package Deployer]
+|Remoting
+|Serialization of `PackId` could prevent execution on agents.
+|https://github.com/jenkinsci/crx-content-package-deployer-plugin/pull/8[PR #8]
+|Fixed in https://github.com/jenkinsci/crx-content-package-deployer-plugin/releases/tag/crx-content-package-deployer-1.8.1[1.8.1].
+
+|https://github.com/jenkinsci/prqa-plugin[PRQA]
+|Remoting
+|Serialization of `PRQAComplianceStatus` prevented the plugin from running on agents.
+|jira:JENKINS-48939[]
+|Fixed in https://issue-redirect.jenkins.io/JENKINS-48939[3.0.1].
+
+|https://github.com/jenkinsci/prqa-plugin[PRQA]
+|XStream
+|Serialization of an `EnumSet` in saved data.
+|jira:JENKINS-50939[] +
+https://github.com/jenkinsci/jenkins/pull/3403[PR #3403]
+|Fixed in Jenkins link:/changelog/2.119/[2.119] and LTS link:/changelog/2.107.3/[2.107.3].
+
+|https://github.com/jenkinsci/nexus-platform-plugin[Nexus Platform]
+|Remoting
+|Suspected failure during IQ scans.
+|jira:JENKINS-48940[] +
+https://github.com/jenkinsci/nexus-platform-plugin/pull/17[PR #17]
+|Fixed in https://github.com/jenkinsci/nexus-platform-plugin/releases/tag/nexus-jenkins-plugin-1.6.20180123-131927.f506018[1.6].
+
+|plugin:testlink[TestLink]
+|XStream
+|Serialization of TestLink model objects and TestNG reports.
+|jira:JENKINS-48924[] +
+jira:JENKINS-48995[] +
+jira:JENKINS-49228[] +
+https://github.com/jenkinsci/testlink-plugin/pull/29[PR #29]
+|Fixed in https://issue-redirect.jenkins.io/JENKINS-48924[3.13].
+TestNG reporting also required Jenkins link:/changelog/2.104/[2.104].
+
+|plugin:testlink[TestLink]
+|Remoting
+|Serialization of tap4j model classes when collecting TAP reports from agents.
+|jira:JENKINS-50445[] +
+https://github.com/jenkinsci/testlink-plugin/pull/32[PR #32]
+|Fixed in https://issue-redirect.jenkins.io/JENKINS-50445[3.14].
+
+|plugin:tap[TAP]
+|XStream
+|Serialization of test results from the tap4j library.
+|jira:JENKINS-48925[] +
+https://github.com/jenkinsci/tap-plugin/pull/20[PR #20]
+|Fixed in https://issue-redirect.jenkins.io/JENKINS-48925[2.2.1].
+
+|plugin:build-failure-analyzer[Build Failure Analyzer]
+|XStream
+|Serialization of synchronized lists of failure causes.
+|jira:JENKINS-48932[]
+|Fixed in https://github.com/jenkinsci/build-failure-analyzer-plugin/releases/tag/build-failure-analyzer-1.19.2[1.19.2].
+Sites using Gerrit Trigger also needed https://github.com/jenkinsci/gerrit-trigger-plugin/releases/tag/gerrit-trigger-2.27.2[2.27.2].
+
+|plugin:gerrit-trigger[Gerrit Trigger]
+|XStream
+|Serialization of collections in build actions.
+|jira:JENKINS-48943[] +
+https://github.com/jenkinsci/gerrit-trigger-plugin/pull/343[PR #343]
+|Fixed in https://github.com/jenkinsci/gerrit-trigger-plugin/releases/tag/gerrit-trigger-2.27.2[2.27.2].
+
+|plugin:build-name-setter[Build Name Setter]
+|XStream
+|The plugin saved a logging `PrintStream` to disk.
+|jira:JENKINS-48944[] +
+https://github.com/jenkinsci/build-name-setter-plugin/pull/17[PR #17]
+|Fixed in https://issue-redirect.jenkins.io/JENKINS-48944[1.6.8].
+
+|plugin:ghprb[GitHub Pull Request Builder]
+|XStream
+|Serialization of GitHub API objects.
+|jira:JENKINS-48950[]
+|Fixed in https://issue-redirect.jenkins.io/JENKINS-48950[1.40.0].
+
+|plugin:config-file-provider[Config File Provider]
+|XStream
+|Serialization of an empty map in the configuration.
+|jira:JENKINS-48956[] +
+https://github.com/jenkinsci/config-file-provider-plugin/pull/47[PR #47]
+|Fixed in https://github.com/jenkinsci/config-file-provider-plugin/releases/tag/config-file-provider-2.17[2.17] and Jenkins link:/changelog/2.103/[2.103].
+
+|plugin:octoperf[OctoPerf Load Testing]
+|XStream
+|Serialization of an `Optional` containing credentials.
+|jira:JENKINS-48958[] +
+https://github.com/jenkinsci/jenkins/pull/3234[PR #3234]
+|Fixed in Jenkins link:/changelog/2.103/[2.103].
+
+|plugin:reverse-proxy-auth-plugin[Reverse Proxy Auth]
+|XStream
+|Serialization of cached authentication data.
+|jira:JENKINS-48970[]
+|Fixed in https://issue-redirect.jenkins.io/JENKINS-48970[1.6.0].
+
+|plugin:artifactory[Artifactory]
+|Remoting
+|Serialization of JFrog build artifacts could prevent execution on agents.
+|jira:JENKINS-48983[]
+|Fixed in https://issue-redirect.jenkins.io/JENKINS-48983[2.15.0].
+
+|plugin:anchore-container-scanner[Anchore Container Image Scanner]
+|XStream
+|Serialization of Guava collections and JSON objects.
+|jira:JENKINS-48989[]
+|Fixed in https://issue-redirect.jenkins.io/JENKINS-48989[1.0.13].
+
+|https://github.com/jenkinsci/android-lint-plugin[Android Lint]
+|Remoting
+|Lint Publisher sent Guava multimaps over Remoting.
+|jira:JENKINS-49016[] +
+https://github.com/jenkinsci/jenkins/pull/3241[PR #3241]
+|Fixed in Jenkins link:/changelog/2.103/[2.103].
+
+|plugin:pipeline-aws[Pipeline: AWS]
+|XStream and Remoting
+|Serialization of a case-insensitive string comparator in environment variables.
+|jira:JENKINS-49025[] +
+https://github.com/jenkinsci/pipeline-aws-plugin/pull/37[PR #37]
+|Fixed in https://github.com/jenkinsci/pipeline-aws-plugin/releases/tag/pipeline-aws-1.21[1.21].
+
+|plugin:pvcs_scm[PVCS SCM]
+|XStream
+|Serialization of a Commons Logging `Log`.
+|jira:JENKINS-49024[]
+|Fixed in https://issue-redirect.jenkins.io/JENKINS-49024[1.2].
+
+|plugin:extensible-choice-parameter[Extensible Choice Parameter]
+|XStream
+|Serialization of a `RandomAccessSubList` in the configuration.
+|jira:JENKINS-49017[] +
+https://github.com/jenkinsci/extensible-choice-parameter-plugin/pull/33[PR #33]
+|Fixed in https://issue-redirect.jenkins.io/JENKINS-49017[1.4.2].
+
+|plugin:rundeck[Rundeck]
+|XStream
+|Serialization of a `RundeckClient` in the configuration.
+|jira:JENKINS-49074[] +
+https://github.com/jenkinsci/rundeck-plugin/pull/33[PR #33]
+|Fixed in https://issue-redirect.jenkins.io/JENKINS-49074[3.6.4].
+
+|plugin:github-pullrequest[GitHub Integration]
+|XStream
+|Serialization of a synchronized set.
+|https://github.com/KostyaSha/github-integration-plugin/issues/253[Issue #253] +
+https://github.com/jenkinsci/jenkins/pull/3253[PR #3253]
+|Fixed in Jenkins link:/changelog/2.104/[2.104].
+
+|plugin:rabbitmq-consumer[RabbitMQ Consumer]
+|XStream
+|Serialization of a URL validator in global configuration.
+|jira:JENKINS-49083[] +
+https://github.com/jenkinsci/rabbitmq-consumer-plugin/pull/4[PR #4]
+|Fixed in https://issue-redirect.jenkins.io/JENKINS-49083[2.8].
+
+|plugin:maven-plugin[Maven Integration]
+|XStream
+|Serialization of cached artifact versions.
+|jira:JENKINS-49089[]
+|Fixed in https://issue-redirect.jenkins.io/JENKINS-49089[3.1].
+
+|plugin:maven-plugin[Maven Integration]
+|Remoting
+|Serialization of Maven model objects for CI notifications.
+|jira:JENKINS-50251[]
+|Fixed in https://issue-redirect.jenkins.io/JENKINS-50251[3.1.1].
+
+|plugin:cucumber-testresult-plugin[Cucumber JSON Test Reporting]
+|Remoting
+|Serialization of Gherkin features and arguments.
+|jira:JENKINS-49101[] +
+https://github.com/jenkinsci/cucumber-testresult-plugin/pull/12[PR #12] +
+https://github.com/jenkinsci/cucumber-testresult-plugin/pull/13[PR #13]
+|Fixed in https://issue-redirect.jenkins.io/JENKINS-49101[0.10.1].
+
+|plugin:mesos[Mesos]
+|XStream
+|Serialization of a `ReentrantLock`.
+|jira:JENKINS-49117[] +
+https://github.com/jenkinsci/mesos-plugin/pull/310[PR #310]
+|Fixed in https://issue-redirect.jenkins.io/JENKINS-49117[0.15.1].
+
+|plugin:mesos[Mesos]
+|XStream
+|Serialization of a `JSONObject` in cloud configuration.
+|jira:JENKINS-50303[]
+|Fixed in https://issue-redirect.jenkins.io/JENKINS-50303[0.16].
+
+|plugin:sonar-quality-gates[Sonar Quality Gates]
+|XStream
+|Serialization of HTTP client and request context.
+|jira:JENKINS-49130[] +
+https://github.com/jenkinsci/sonar-quality-gates-plugin/pull/9[PR #9]
+|Fixed in https://issue-redirect.jenkins.io/JENKINS-49130[1.2.0].
+
+|https://github.com/jenkinsci/build-flow-plugin[Build Flow]
+|XStream
+|Serialization of a `ReentrantLock` in build records.
+|jira:JENKINS-49144[] +
+jira:JENKINS-61503[]
+|Plugin withdrawn.
+The original report was closed without a fix.
+
+|plugin:last-changes[Last Changes]
+|XStream
+|Serialization of a cached `SimpleDateFormat`.
+|jira:JENKINS-49176[] +
+https://github.com/jenkinsci/last-changes-plugin/pull/41[PR #41]
+|Fixed in https://issue-redirect.jenkins.io/JENKINS-49176[2.6].
+
+|plugin:job-dsl[Job DSL]
+|XStream
+|Serialization of generated views did not affect build execution.
+|jira:JENKINS-49175[] +
+https://github.com/jenkinsci/job-dsl-plugin/pull/1092[PR #1092]
+|Fixed in https://github.com/jenkinsci/job-dsl-plugin/releases/tag/job-dsl-1.67[1.67].
+
+|plugin:pipeline-model-definition[Pipeline: Declarative]
+|XStream
+|The Pipeline model stored `BigDecimal` and `BigInteger` values.
+|jira:JENKINS-49070[] +
+https://github.com/jenkinsci/jenkins/pull/3251[PR #3251]
+|Fixed in Jenkins link:/changelog/2.104/[2.104].
+
+|plugin:dependency-check-jenkins-plugin[OWASP Dependency-Check]
+|Remoting
+|Serialization of Dependency-Check library objects.
+|https://github.com/jenkinsci/dependency-check-plugin/pull/20[PR #20]
+|Fixed in https://github.com/jenkinsci/dependency-check-plugin/releases/tag/dependency-check-jenkins-plugin-3.1.1[3.1.1].
+
+|plugin:cppncss[CppNCSS]
+|Remoting and XStream
+|Serialization of Java calendar objects.
+|jira:JENKINS-49237[] +
+https://github.com/jenkinsci/cppncss-plugin/pull/2[PR #2]
+|Fixed in https://issue-redirect.jenkins.io/JENKINS-49237[1.2].
+
+|plugin:github-autostatus[GitHub Autostatus]
+|XStream
+|Serialization of a `GHRepository`.
+|jira:JENKINS-49294[] +
+https://github.com/jenkinsci/github-autostatus-plugin/pull/3[PR #3]
+|Fixed in https://issue-redirect.jenkins.io/JENKINS-49294[2.0].
+
+|plugin:s3[S3]
+|XStream
+|Serialization of an AWS `Region`.
+|jira:JENKINS-49371[] +
+https://github.com/jenkinsci/s3-plugin/pull/112[PR #112]
+|Fixed in https://issue-redirect.jenkins.io/JENKINS-49371[0.11.0].
+
+|plugin:fortify-on-demand-uploader[Fortify on Demand Uploader]
+|XStream
+|Serialization of a `BsiToken` in job configuration.
+|jira:JENKINS-49377[] +
+https://github.com/jenkinsci/fortify-on-demand-uploader-plugin/pull/60[PR #60]
+|Fixed in https://github.com/jenkinsci/fortify-on-demand-uploader-plugin/releases/tag/fortify-on-demand-uploader-3.0.8[3.0.8].
+
+|plugin:cvs[CVS]
+|Remoting
+|Serialization of a `Calendar` sent to an agent.
+|jira:JENKINS-49574[] +
+https://github.com/jenkinsci/cvs-plugin/pull/45[PR #45]
+|Fixed in https://github.com/jenkinsci/cvs-plugin/releases/tag/cvs-2.14[2.14].
+
+|plugin:matrix-combinations-parameter[Matrix Combinations Parameter]
+|XStream
+|Serialization of a transformed Guava list.
+|jira:JENKINS-49573[] +
+https://github.com/jenkinsci/matrix-combinations-plugin/pull/23[PR #23]
+|Fixed in https://issue-redirect.jenkins.io/JENKINS-49573[1.3.0].
+
+|plugin:jdepend[JDepend]
+|XStream
+|Serialization of a parser stored with build results.
+|jira:JENKINS-49586[] +
+https://github.com/jenkinsci/jdepend-plugin/pull/2[PR #2]
+|Fixed in https://issue-redirect.jenkins.io/JENKINS-49586[1.3.0].
+
+|plugin:workflow-api[Pipeline: API]
+|XStream
+|User-defined Pipeline assertions could cause serialization of a `PowerAssertionError`.
+|jira:JENKINS-41751[] +
+https://github.com/jenkinsci/workflow-api-plugin/pull/64[PR #64]
+|Fixed in https://github.com/jenkinsci/workflow-api-plugin/releases/tag/workflow-api-2.26[2.26].
+
+|plugin:filesystem-list-parameter-plugin[Filesystem List Parameter]
+|XStream
+|Serialization of a `Formatter`.
+|jira:JENKINS-49649[] +
+https://github.com/jenkinsci/filesystem-list-parameter-plugin/pull/2[PR #2]
+|Fixed in https://issue-redirect.jenkins.io/JENKINS-49649[0.0.4].
+
+|plugin:unreliable-slave-plugin[Unreliable Slave]
+|XStream
+|Serialization of an `InternetAddress`.
+|jira:JENKINS-49650[]
+|Open.
+
+|plugin:doktor[Doktor]
+|XStream
+|Serialization of Kotlin’s `EmptyList`.
+|jira:JENKINS-49699[]
+|Closed as “Won’t fix”.
+
+|plugin:packer[Packer]
+|Remoting and XStream
+|Serialization of JSON objects in configuration and agent calls.
+|jira:JENKINS-49715[]
+|Fixed in https://issue-redirect.jenkins.io/JENKINS-49715[1.5].
+
+|https://github.com/jenkinsci/openstack-heat-plugin[OpenStack Heat]
+|XStream
+|Serialization of a JSON object in a template parameter.
+|jira:JENKINS-49964[]
+|Open.
+
+|plugin:integrity-plugin[PTC Integrity CM]
+|XStream
+|Serialization of Derby connection information.
+|jira:JENKINS-50001[]
+|Fixed in https://issue-redirect.jenkins.io/JENKINS-50001[2.2].
+
+|plugin:performance[Performance]
+|XStream
+|The global configuration stored cached date formatters.
+|jira:JENKINS-49022[] +
+https://github.com/jenkinsci/performance-plugin/pull/162[PR #162]
+|Fixed in https://github.com/jenkinsci/performance-plugin/releases/tag/performance-3.6[3.6].
+
+|plugin:performance[Performance]
+|XStream
+|Serialization of the date formatter in `JMeterCsvParser`.
+|jira:JENKINS-51703[] +
+https://github.com/jenkinsci/performance-plugin/pull/170[PR #170]
+|Fixed in https://github.com/jenkinsci/performance-plugin/releases/tag/performance-3.11[3.11].
+
+|plugin:google-oauth-plugin[Google OAuth Credentials]
+|XStream
+|Serialization of the expiration time used when fingerprinting credentials.
+|jira:JENKINS-50216[] +
+https://github.com/jenkinsci/google-oauth-plugin/pull/17[PR #17]
+|Fixed in https://github.com/jenkinsci/google-oauth-plugin/releases/tag/google-oauth-plugin-0.6[0.6].
+
+|plugin:aws-codebuild[AWS CodeBuild]
+|XStream
+|Serialization of build phases in a build action.
+|jira:JENKINS-50264[] +
+https://github.com/jenkinsci/aws-codebuild-plugin/pull/7[PR #7]
+|Fixed in https://issue-redirect.jenkins.io/JENKINS-50264[0.20].
+
+|plugin:cucumber-living-documentation[Cucumber Living Documentation]
+|XStream
+|Serialization of a logger in the publisher.
+|jira:JENKINS-50271[] +
+https://github.com/jenkinsci/cucumber-living-documentation-plugin/pull/21[PR #21]
+|Fixed in https://issue-redirect.jenkins.io/JENKINS-50271[2.1.2].
+
+|plugin:monitoring[Monitoring]
+|Remoting
+|Serialization of monitoring data from agents.
+|jira:JENKINS-50280[] +
+https://github.com/jenkinsci/monitoring-plugin/pull/6[PR #6]
+|Fixed in https://issue-redirect.jenkins.io/JENKINS-50280[1.71.0].
+
+|plugin:testInProgress[Test In Progress]
+|XStream
+|Serialization of `BuildTestResults` in a build action.
+|jira:JENKINS-50283[]
+|Open.
+The issue suggests using plugin:junit-realtime-test-reporter[JUnit Realtime Test Reporter].
+
+|plugin:ec2-fleet[EC2 Fleet]
+|XStream
+|Serialization of cached fleet data.
+|jira:JENKINS-50318[] +
+https://github.com/jenkinsci/ec2-fleet-plugin/pull/24[PR #24]
+|Fixed in https://issue-redirect.jenkins.io/JENKINS-50318[1.1.6].
+
+|plugin:subversion[Subversion]
+|Remoting
+|Serialization of SVN error messages after checkout failures.
+|jira:JENKINS-50339[] +
+https://github.com/jenkinsci/subversion-plugin/pull/211[PR #211]
+|Fixed in https://issue-redirect.jenkins.io/JENKINS-50339[2.10.5].
+
+|plugin:workflow-job[Pipeline: Job]
+|XStream
+|Warnings when loading builds created before version 1.14.
+|jira:JENKINS-50350[]
+|Fixed in https://issue-redirect.jenkins.io/JENKINS-50350[2.19].
+
+|plugin:pipeline-utility-steps[Pipeline Utility Steps]
+|Remoting
+|`findFiles` could fail to deserialize the response for a missing directory or an invalid pattern.
+|jira:JENKINS-50237[] +
+https://github.com/jenkinsci/pipeline-utility-steps-plugin/pull/44[PR #44]
+|Fixed in https://github.com/jenkinsci/pipeline-utility-steps-plugin/releases/tag/pipeline-utility-steps-2.0.2[2.0.2] and Jenkins link:/changelog/2.113/[2.113].
+
+|plugin:pipeline-utility-steps[Pipeline Utility Steps]
+|XStream
+|`readMavenPom` and `writeMavenPom` use Maven model classes.
+`writeMavenPom` could fail without the Pipeline: Groovy update.
+|jira:JENKINS-50633[] +
+https://github.com/jenkinsci/pipeline-utility-steps-plugin/pull/46[PR #46]
+|Fixed in https://github.com/jenkinsci/pipeline-utility-steps-plugin/releases/tag/pipeline-utility-steps-2.1.0[2.1.0] with Pipeline: Groovy https://issue-redirect.jenkins.io/JENKINS-50752[2.48].
+
+|plugin:TestFairy[TestFairy]
+|Remoting
+|Serialization of a JSON object in the iOS report publisher.
+|jira:JENKINS-50424[]
+|Fixed in https://issue-redirect.jenkins.io/JENKINS-50424[4.16].
+
+|plugin:consul[Consul]
+|XStream
+|JSON objects prevented global settings from loading or saving correctly.
+|jira:JENKINS-50463[]
+|Open.
+
+|plugin:drmemory-plugin[Dr. Memory]
+|XStream
+|Serialization of `DrMemoryResult` in build actions.
+|jira:JENKINS-50460[]
+|Fixed in https://issue-redirect.jenkins.io/JENKINS-50460[1.5].
+
+|plugin:docker-plugin[Docker]
+|XStream
+|Serialization of docker-java objects in launcher settings.
+|jira:JENKINS-50480[]
+|The reporter confirmed a clean installation of https://issue-redirect.jenkins.io/JENKINS-50480[1.1.3] worked.
+
+|https://github.com/jenkinsci/blackduck-hub-plugin[Black Duck Hub]
+|XStream
+|Serialization of `ReportData` in build results.
+|jira:JENKINS-50502[]
+|Fixed in https://issue-redirect.jenkins.io/JENKINS-50502[3.1.0].
+
+|plugin:aws-device-farm[AWS Device Farm]
+|XStream
+|Serialization of a logging `PrintStream`.
+|jira:JENKINS-50483[] +
+https://github.com/jenkinsci/aws-device-farm-plugin/pull/3[PR #3]
+|Fixed in https://github.com/jenkinsci/aws-device-farm-plugin/releases/tag/aws-device-farm-1.16[1.16].
+
+|plugin:fitnesse[FitNesse]
+|XStream
+|Saving date formatters could cause concurrency issues.
+|https://github.com/jenkinsci/fitnesse-plugin/pull/35[PR #35]
+|Fixed in https://github.com/jenkinsci/fitnesse-plugin/releases/tag/fitnesse-1.24[1.24].
+
+|plugin:arestocats[aRESTocats]
+|XStream
+|Serialization of a JSON array in the report publisher.
+|https://github.com/jenkinsci/arestocats-plugin/issues/1[Issue #1]
+|Fixed in https://github.com/jenkinsci/arestocats-plugin/issues/1[1.1].
+
+|plugin:docker-traceability[Docker Traceability]
+|XStream
+|Serialization of Docker model objects.
+|jira:JENKINS-50509[]
+|Open.
+Found by code inspection.
+
+|plugin:google-compute-engine[Google Compute Engine]
+|XStream
+|XStream rejected the Compute Engine `Operation` object.
+|jira:JENKINS-50566[] +
+https://github.com/jenkinsci/google-compute-engine-plugin/commit/c7cf147aaef72f34635d87243b41213f41f3ad36[commit c7cf147]
+|Fixed in https://github.com/jenkinsci/google-compute-engine-plugin/releases/tag/google-compute-engine-1.0.3[1.0.3].
+
+|https://github.com/jenkinsci/ci-skip-plugin[CI Skip]
+|XStream
+|Serialization of Ruby Runtime’s `RubyNil`.
+|jira:JENKINS-50616[] +
+https://github.com/jenkinsci/jenkins/pull/3404[PR #3404]
+|Fixed in Jenkins link:/changelog/2.119/[2.119] and LTS link:/changelog/2.107.3/[2.107.3].
+The separate Ruby Runtime request was closed without a fix (jira:JENKINS-51074[]).
+
+|https://github.com/jenkinsci/kubernetes-cd-plugin[Kubernetes Continuous Deploy]
+|Remoting
+|Serialization of Jackson exception details returned by an agent.
+|jira:JENKINS-50760[] +
+jira:JENKINS-50237[] +
+https://github.com/jenkinsci/kubernetes-cd-plugin/pull/32[PR #32]
+|https://issue-redirect.jenkins.io/JENKINS-50760[0.2.1] wrapped the exception.
+The issue was reopened and later closed when the repository was archived.
+
+|plugin:allure-jenkins-plugin[Allure]
+|XStream
+|Serialization of a `WeakReference` in cached data.
+|https://github.com/jenkinsci/allure-plugin/issues/192[Issue #192] +
+https://github.com/jenkinsci/allure-plugin/pull/195[PR #195]
+|Fixed in https://github.com/jenkinsci/allure-plugin/releases/tag/2.26.0[2.26.0].
+
+|plugin:japex[Japex]
+|XStream
+|Serialization of weak references.
+|jira:JENKINS-50910[]
+|Open.
+Confirmed by code inspection.
+
+|plugin:multi-module-tests-publisher[Multi-module Tests Publisher]
+|XStream
+|Serialization of weak references in cached data.
+|jira:JENKINS-50911[] +
+https://github.com/jenkinsci/multi-module-tests-publisher-plugin/pull/12[PR #12]
+|Pull request open.
+
+|plugin:gitlab-merge-request-jenkins[GitLab Merge Request Builder]
+|XStream
+|Serialization of GitLab project and user objects.
+|jira:JENKINS-50957[]
+|Open.
+
+|plugin:kubernetes[Kubernetes]
+|Remoting
+|Suspected serialization of Fabric8 Kubernetes API objects.
+|jira:JENKINS-50959[]
+|Closed as “Cannot reproduce”.
+The stack trace concerned Kubernetes Continuous Deploy.
+
+|plugin:workflow-cps[Pipeline: Groovy]
+|XStream
+|Serialization of step arguments containing objects outside the allowlist.
+|jira:JENKINS-50752[]
+|Fixed in https://issue-redirect.jenkins.io/JENKINS-50752[2.48].
+
+|plugin:codedeploy[AWS CodeDeploy]
+|XStream
+|Serialization of a logging `PrintStream` in the publisher.
+|jira:JENKINS-50974[] +
+https://github.com/jenkinsci/aws-codedeploy-plugin/commit/d2c9c042de84c01ba027d074b0d81104e1f48980[commit d2c9c04]
+|https://github.com/jenkinsci/aws-codedeploy-plugin/releases/tag/codedeploy-1.20[1.20] stopped persisting the logger.
+
+|plugin:gatling[Gatling]
+|XStream
+|Serialization of a logging `PrintStream`.
+|jira:JENKINS-50977[]
+|Fixed in https://issue-redirect.jenkins.io/JENKINS-50977[1.2.3].
+
+|plugin:cloudcoreo-deploytime[CloudCoreo DeployTime]
+|XStream
+|Serialization of `PrintStream` fields in the wrapper and publisher.
+|jira:JENKINS-50978[]
+|Open.
+Found by code inspection.
+
+|plugin:loaderio-jenkins-plugin[Loader.io]
+|XStream
+|Serialization of a `PrintStream` in the publisher.
+|jira:JENKINS-50979[]
+|Open.
+Found by code inspection.
+
+|https://github.com/jenkinsci/microfocus-da-plugin[Micro Focus Deployment Automation]
+|XStream
+|Serialization of a `PrintStream` in a build step.
+|jira:JENKINS-50980[]
+|Open.
+Found by code inspection.
+
+|plugin:ibm-security-appscansource-scanner[IBM Security AppScan Source Scanner]
+|XStream
+|Serialization of a `PrintStream` in the builder.
+|jira:JENKINS-50981[]
+|Open.
+Found by code inspection.
+
+|plugin:ibm-security-appscanstandard-scanner[IBM Security AppScan Standard Scanner]
+|XStream
+|Serialization of a `PrintStream` in the builder.
+|jira:JENKINS-50982[]
+|Open.
+Found by code inspection.
+
+|plugin:loadfocus-loadtest[LoadFocus]
+|XStream
+|Serialization of a `PrintStream` in the publisher.
+|jira:JENKINS-50983[] +
+https://github.com/jenkinsci/loadfocus-loadtest-plugin/pull/27[PR #27]
+|The publisher now uses a local variable (https://github.com/jenkinsci/loadfocus-loadtest-plugin/releases/tag/102.v4b_f386dd1d5f[102.v4b_f386dd1d5f]).
+
+|plugin:git-changelog[Git Changelog]
+|Remoting
+|Serialization of changelog model objects returned by an agent.
+|jira:JENKINS-50990[]
+|Fixed in https://issue-redirect.jenkins.io/JENKINS-50990[2.3].
+
+|https://github.com/jenkinsci/whitesource-plugin[WhiteSource]
+|Remoting
+|Serialization of library objects sent over Remoting.
+|jira:JENKINS-51025[]
+|The reporter said upgrading to https://issue-redirect.jenkins.io/JENKINS-51025[18.3.2] appeared to resolve the issue.
+
+|plugin:clearcase-ucm-plugin[ClearCase UCM]
+|XStream
+|Serialization of a ClearCase `Stream`, a logging `PrintStream`, and date formats.
+|jira:JENKINS-51105[] +
+https://github.com/jenkinsci/clearcase-ucm-plugin/commit/1bac9b5e983c5f01978929497f184822936f1714[commit 1bac9b5] +
+https://github.com/jenkinsci/clearcase-ucm-plugin/commit/adafc52b832fcdc87913727667b7ba0f33e63ce8[commit adafc52]
+|https://github.com/jenkinsci/clearcase-ucm-plugin/releases/tag/clearcase-ucm-plugin-1.7.1[1.7.1] allowed `Stream` and made the logger transient.
+The issue remains open.
+
+|plugin:fstrigger[Filesystem Trigger]
+|Remoting
+|Serialization of `AbstractTrigger` during remote polling.
+|jira:JENKINS-51211[] +
+https://github.com/jenkinsci/fstrigger-plugin/pull/10[PR #10] +
+https://github.com/jenkinsci/xtrigger-api-plugin/pull/9[library PR #9]
+|https://github.com/jenkinsci/fstrigger-plugin/releases/tag/fstrigger-0.40[0.40] adopted XTrigger Library 0.34, which allows the library’s classes.
+The issue remains open.
+
+|plugin:audit-trail[Audit Trail]
+|XStream
+|Serialization of a `PrintStream` and a date formatter.
+|jira:JENKINS-51331[]
+|Fixed in https://issue-redirect.jenkins.io/JENKINS-51331[2.3].
+
+|plugin:xunit[xUnit]
+|Remoting
+|Saxon exceptions could prevent agents from returning NUnit test results.
+|jira:JENKINS-51465[] +
+jira:JENKINS-51556[] +
+jira:JENKINS-51561[]
+|Fixed in https://github.com/jenkinsci/xunit-plugin/releases/tag/xunit-2.0.1[2.0.1].
+
+|plugin:harvest[Harvest]
+|XStream
+|Serialization of an SLF4J logger.
+|jira:JENKINS-51464[]
+|Open.
+
+|plugin:liquibase-runner[Liquibase Runner]
+|XStream
+|Serialization of SQL objects in build actions.
+|jira:JENKINS-51540[] +
+https://github.com/jenkinsci/liquibase-runner-plugin/pull/16[PR #16] +
+https://github.com/jenkinsci/liquibase-runner-plugin/pull/26[PR #26]
+|The maintainer confirmed the fix after the plugin was rewritten.
+
+|plugin:hue-light[Hue Light]
+|XStream
+|Serialization of fields in `LightController`.
+|jira:JENKINS-51602[]
+|Open.
+Found by code inspection.
+
+|plugin:arachni-scanner[Arachni Scanner]
+|XStream
+|Serialization of an SLF4J logger.
+|jira:JENKINS-51623[]
+|Fixed in https://issue-redirect.jenkins.io/JENKINS-51623[0.9.7].
+
+|plugin:gitlab-plugin[GitLab]
+|XStream
+|Serialization of GitLab API objects.
+|jira:JENKINS-51691[]
+|Closed as “Not a defect”.
+The report concerned unsupported version https://issue-redirect.jenkins.io/JENKINS-51691[1.1.32].
+
+|plugin:http_request[HTTP Request]
+|Remoting
+|Remoting rejected `HttpHost` when a proxy was configured.
+|jira:JENKINS-51741[] +
+jira:JENKINS-61916[]
+|Closed as “Cannot reproduce”.
+A later reporter used `curl` as a workaround.
+
+|plugin:deployhub[DeployHub]
+|XStream
+|Serialization of JSON objects.
+|jira:JENKINS-51909[]
+|Fixed in https://issue-redirect.jenkins.io/JENKINS-51909[8.0.13].
+
+|plugin:hp-application-automation-tools-plugin[HPE Application Automation Tools]
+|XStream
+|Serialization of `TimeslotDuration` in job settings.
+|jira:JENKINS-52366[] +
+https://github.com/jenkinsci/hpe-application-automation-tools-plugin/pull/113[PR #113]
+|The reporter confirmed that saving worked after the update.
+See jira:JENKINS-52698[] for the separate execution error.
+
+|https://github.com/jenkinsci/kubernetes-pipeline-plugin[Kubernetes Pipeline Steps]
+|Remoting
+|Serialization of Docker image metadata in `BuildImageTask`.
+|jira:JENKINS-49506[] +
+https://github.com/jenkinsci/kubernetes-pipeline-plugin/pull/66[PR #66]
+|Fixed in https://github.com/jenkinsci/kubernetes-pipeline-plugin/releases/tag/kubernetes-pipeline-project-1.6[1.6].
+
+|plugin:pitmutation[PIT Mutation]
+|XStream
+|Serialization of Guava collections in mutation reports.
+|jira:JENKINS-52420[] +
+https://github.com/jenkinsci/pitmutation-plugin/pull/20[PR #20]
+|Fixed in https://github.com/jenkinsci/pitmutation-plugin/releases/tag/pitmutation-1.0-18[1.0-18].
+
+|plugin:logstash[Logstash]
+|XStream
+|Serialization of a `Charset` in RabbitMQ configuration.
+|jira:JENKINS-52712[] +
+https://github.com/jenkinsci/logstash-plugin/pull/79[PR #79]
+|Fixed in https://github.com/jenkinsci/logstash-plugin/releases/tag/logstash-2.2.0[2.2.0].
+
+|plugin:zap[OWASP ZAP]
+|XStream
+|Serialization of Ant’s `Location` in an exception.
+|jira:JENKINS-52345[] +
+jira:JENKINS-50237[]
+|Fixed in Jenkins LTS link:/changelog/2.107.2/[2.107.2].
+
+|plugin:quayio-trigger[Quay.io Trigger]
+|XStream
+|Serialization of JSON objects.
+|jira:JENKINS-54406[]
+|Open.
+
+|plugin:Parameterized-Remote-Trigger[Parameterized Remote Trigger]
+|XStream
+|Serialization of semaphores in the Pipeline step’s host locks.
+|jira:JENKINS-56770[] +
+https://github.com/jenkinsci/parameterized-remote-trigger-plugin/pull/59[PR #59]
+|Fixed in https://github.com/jenkinsci/parameterized-remote-trigger-plugin/releases/tag/Parameterized-Remote-Trigger-3.1.1[3.1.1].
+
+|plugin:checkmarx[Checkmarx]
+|Remoting
+|Remoting rejected `ScanResults` and, in a later report, `HttpHost`.
+|jira:JENKINS-57796[] +
+https://github.com/jenkinsci/checkmarx-plugin/commit/7fa35ef3de703484d124ee744e50e364fce13da0[commit 7fa35ef] +
+https://github.com/jenkinsci/checkmarx-plugin/pull/143[PR #143]
+|https://github.com/jenkinsci/checkmarx-plugin/releases/tag/Version_8.90.3[8.90.3] allowed `ScanResults`.
+A user confirmed a further fix in https://github.com/jenkinsci/checkmarx-plugin/releases/tag/Version_8.90.4[8.90.4].
+https://github.com/jenkinsci/checkmarx-plugin/releases/tag/Release_2023.4.3[2023.4.3] allowed `HttpHost`.
+
+|plugin:gerrit-code-review[Gerrit Code Review]
+|XStream
+|Serialization of `ChangeInfo` and reviewer updates during checkout.
+|jira:JENKINS-68879[] +
+https://github.com/jenkinsci/gerrit-code-review-plugin/pull/84[PR #84]
+|Fixed in https://github.com/jenkinsci/gerrit-code-review-plugin/releases/tag/gerrit-code-review-0.4.8[0.4.8].
+
+|https://github.com/jenkinsci/node-sharing-plugin[Node Sharing]
+|Not specified
+|Serialization of classes from the plugin’s shared library.
+|jira:JENKINS-60544[] +
+https://github.com/jenkinsci/node-sharing-plugin/pull/114[PR #114]
+|The plugin marked its shared library as allowed.
+
+|plugin:cloudbees-disk-usage-simple[CloudBees Disk Usage Simple]
+|XStream
+|Serialization of an atomic counter in the disk usage configuration.
+|jira:JENKINS-52108[] +
+https://github.com/jenkinsci/cloudbees-disk-usage-simple-plugin/pull/26[PR #26]
+|The plugin made the counters transient.
+
+|plugin:hashicorp-vault-plugin[HashiCorp Vault]
+|XStream
+|Serialization of `VaultConfig` in job settings.
+|jira:JENKINS-59836[] +
+https://github.com/jenkinsci/hashicorp-vault-plugin/pull/70[PR #70]
+|The plugin stopped saving `VaultConfig`.
+
+|plugin:sonar[SonarQube Scanner]
+|XStream
+|Serialization of an HTTP client in a Maven build wrapper.
+|jira:JENKINS-72201[] +
+https://github.com/SonarSource/sonar-scanner-jenkins/pull/283[PR #283]
+|Fixed in https://issue-redirect.jenkins.io/JENKINS-72201[2.17].
+
+|plugin:threadfix[ThreadFix]
+|XStream
+|Serialization of a URL validator in global configuration.
+|https://github.com/jenkinsci/threadfix-plugin/pull/6[PR #6]
+|The plugin changed how it saves configuration.
+
+|https://github.com/jenkinsci/DotCi[DotCi]
+|XStream
+|Serialization of a BSON `ObjectId` in an organization container.
+|jira:JENKINS-63605[]
+|Open.
+
+|plugin:ftp-rename[FTP Rename]
+|XStream
+|Serialization of an `FTPClient` in a build step.
+|jira:JENKINS-65035[]
+|Open.
+
+|plugin:diagnostics[Diagnostics]
+|XStream
+|Serialization of an `AtomicInteger` in diagnostic session data.
+|jira:JENKINS-69611[]
+|Open.
+
+|plugin:acunetix-360-scan[Acunetix 360 Scan]
+|XStream
+|Serialization of a `CloseableHttpResponse` in a scan report.
+|jira:JENKINS-75206[]
+|Open.
+
+|plugin:report-jtreg[JTReg]
+|Not specified
+|Serialization of classes from the plugin’s separate library module.
+|https://github.com/jenkinsci/report-jtreg-plugin/pull/6[PR #6]
+|The plugin bundled the classes in its own JAR.
+
+|plugin:qualys-cs[Qualys Container Scanning Connector]
+|Pipeline
+|Serialization of Gson fields in a report action.
+|https://github.com/jenkinsci/qualys-cs-plugin/pull/66[PR #66]
+|Pull request open.
+
+|plugin:flaky-test-handler[Flaky Test Handler]
+|XStream
+|Jenkins could not reload flaky test results containing a `Map.Entry` from `build.xml`.
+|jira:JENKINS-76512[]
+|Open.
+
+|plugin:google-storage-plugin[Google Cloud Storage]
+|Not specified
+|Serialization of a helper object in a Pipeline step.
+|https://github.com/jenkinsci/google-storage-plugin/pull/73[PR #73]
+|The plugin made the helper field transient.
+
+|plugin:hashicorp-vault-plugin[HashiCorp Vault]
+|XStream
+|Serialization of the `VaultBuildWrapper` logger when disabling a Maven job.
+|jira:JENKINS-70310[] +
+https://github.com/jenkinsci/hashicorp-vault-plugin/pull/285[PR #285]
+|https://github.com/jenkinsci/hashicorp-vault-plugin/releases/tag/360.v0a_1c04cf807d[360.v0a_1c04cf807d] made the logger transient.
+
+|plugin:performance[Performance]
+|XStream
+|Serialization of `SimpleDateFormat` failed again in `AbstractParser`.
+|jira:JENKINS-68412[] +
+https://github.com/jenkinsci/performance-plugin/pull/240[PR #240]
+|The plugin reapplied the earlier fix.
+
+|plugin:monitoring[Monitoring]
+|XStream
+|Serialization of JavaMelody’s `HsErrPid` at startup.
+|jira:JENKINS-60433[] +
+https://github.com/jenkinsci/monitoring-plugin/commit/2712582481807bce64a6137994f7c8f7c094080e[commit 2712582]
+|Fixed in https://github.com/jenkinsci/monitoring-plugin/releases/tag/monitoring-1.81.0[1.81.0].
+
+|https://github.com/jenkinsci/nexus-platform-plugin[Nexus Platform]
+|XStream
+|Serialization of build trend graph data.
+|https://github.com/jenkinsci/nexus-platform-plugin/pull/112[PR #112]
+|The plugin added the graph classes to its allowlist.
+|===
+
+=== Other third-party plugins
+
+This section tracks reports for plugins that were not available from the official Jenkins update centers.
+The JEP-200 maintainers did not commit to investigating or fixing defects in these plugins, especially closed-source plugins.
+
+[cols="19,15,27,17,22",options="header"]
+|===
+|Plugin name
+|Serialization type
+|Behaviour
+|Issue / pull request
+|Status
+
+|CA Release Automation
+|XStream
+|Serialization of `JSONObject` in artifact version settings.
+|jira:JENKINS-49431[]
+|Vendor fix reported in https://issue-redirect.jenkins.io/JENKINS-49431[5.12].
+
+|Nexus Jenkins Plugin
+|XStream
+|Serialization of the server configuration in Insight Link.
+|jira:JENKINS-50257[]
+|Vendor notified.
+The reporter switched to the open-source Nexus Platform plugin.
+
+|StormRunner Load
+|XStream
+|Unnecessary serialization of a logging `PrintStream`.
+|jira:JENKINS-50594[]
+|Vendor contacted.
+Jenkins closed the report as “Won’t do”.
+
+|Shiro
+|XStream
+|Serialization of a credentials matcher in a build action.
+|jira:JENKINS-50781[]
+|Closed after the reporter changed the class filter.
+No plugin fix was reported.
+
+|In-house plugin
+|XStream
+|Serialization of a `ConcurrentLinkedDeque`.
+|https://github.com/jenkinsci/jenkins/pull/4300[PR #4300]
+|Fixed in Jenkins link:/changelog/2.202/[2.202].
+|===
+
+== Other affected components and configurations
+
+In addition to Jenkins plugins, some other components have been affected by JEP-200.
+
+[cols="21,34,18,27",options="header"]
+|===
+|Component or configuration
+|Behaviour
+|Issues
+|Status or mitigation
+
+|Jenkins running in Apache Tomcat
+|Jenkins 2.102 and later could fail to start or run properly inside certain containers, including old versions of Tomcat.
+|jira:JENKINS-49147[] +
+jira:JENKINS-49543[]
+|Fixed in Jenkins link:/changelog/2.104/[2.104] and link:/changelog/2.110/[2.110].
+Both fixes were included in LTS link:/changelog/2.107.1/[2.107.1].
+
+|Jenkins core and Remoting
+|Invalid patterns or a missing directory could cause `FilePath.list` to throw an exception containing Ant’s `Location`.
+Deserialization of the exception could fail in plugins such as Pipeline Utility Steps.
+|jira:JENKINS-50237[] +
+https://github.com/jenkinsci/jenkins/pull/3359[PR #3359]
+|Fixed in Jenkins link:/changelog/2.113/[2.113] and LTS link:/changelog/2.107.2/[2.107.2].
+https://github.com/jenkinsci/jenkins/pull/3359[Remoting 3.19] added a fallback for exceptions that cannot be deserialized.
+
+|Older plugin releases
+|Releases of Maven Integration, Job DSL, Monitoring, Git Client, Pipeline: Supporting APIs, and OWASP Dependency-Check from before February 2018 relied on temporary exceptions.
+|https://github.com/jenkinsci/jenkins/pull/5454[PR #5454]
+|Update these plugins before upgrading Jenkins.
+Jenkins link:/changelog/2.291/[2.291] and LTS link:/changelog/2.303.1/[2.303.1] removed the exceptions.
+
+|Guava in Jenkins 2.320
+|Remoting could fail to deserialize responses containing `ArrayListMultimap` or `HashMultimap` after a Guava upgrade.
+|jira:JENKINS-67105[] +
+https://github.com/jenkinsci/jenkins/pull/5907[PR #5907]
+|Fixed in Jenkins link:/changelog/2.321/[2.321].
+
+|Java immutable lists
+|Only one of the two list implementations returned by `List.of` and `List.copyOf` was allowed.
+|https://github.com/jenkinsci/jenkins/pull/10026[PR #10026]
+|Fixed in Jenkins link:/changelog/2.492/[2.492] and LTS link:/changelog/2.492.1/[2.492.1].
+|===
